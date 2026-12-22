@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@defensia/mcp-server"><img src="https://img.shields.io/npm/v/@defensia/mcp-server?label=npm&color=brightgreen" alt="npm version"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white" alt="Node.js"></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-compatible-8A2BE2?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0wIDE4Yy00LjQyIDAtOC0zLjU4LTgtOHMzLjU4LTggOC04IDggMy41OCA4IDgtMy41OCA4LTggOHoiLz48L3N2Zz4=" alt="MCP compatible"></a>
@@ -26,6 +25,22 @@
 </p>
 
 ---
+
+> [!IMPORTANT]
+> **There is no `@defensia/mcp-server` package on npm.** Any config you find that runs
+> `npx -y @defensia/mcp-server` will fail. Build from source instead, as shown below.
+>
+> **If you use Claude Code, use the plugin instead of this server.** It needs no build step
+> and no npm package, and it adds two malware tools this server does not have:
+>
+> ```
+> /plugin marketplace add defensia/claude-plugin
+> /plugin install defensia@defensia
+> ```
+>
+> This repository remains the way to connect clients that read MCP servers from a config
+> file and have no plugin marketplace, such as Cursor, Windsurf and the Claude desktop app.
+
 
 ## The problem
 
@@ -51,7 +66,19 @@ This MCP server gives your AI assistant direct access to Defensia's security dat
 
 Go to **[defensia.cloud/settings/api-tokens](https://defensia.cloud/settings/api-tokens)** and create a new token.
 
-### 2. Connect your AI assistant
+### 2. Build the server
+
+There is no npm package, so build it once from source. Note the absolute path it prints:
+
+```bash
+git clone https://github.com/defensia/mcp-server.git
+cd mcp-server
+npm install
+npm run build
+pwd   # the configs below need this path
+```
+
+### 3. Connect your AI assistant
 
 <details open>
 <summary><strong>Claude Desktop</strong></summary>
@@ -62,8 +89,8 @@ Add to your `claude_desktop_config.json`:
 {
   "mcpServers": {
     "defensia": {
-      "command": "npx",
-      "args": ["-y", "@defensia/mcp-server"],
+      "command": "node",
+      "args": ["/absolute/path/to/mcp-server/dist/index.js"],
       "env": {
         "DEFENSIA_API_TOKEN": "your-token-here"
       }
@@ -78,7 +105,7 @@ Add to your `claude_desktop_config.json`:
 <summary><strong>Claude Code</strong></summary>
 
 ```bash
-claude mcp add defensia -e DEFENSIA_API_TOKEN=your-token-here -- npx -y @defensia/mcp-server
+claude mcp add defensia -e DEFENSIA_API_TOKEN=your-token-here -- node /absolute/path/to/mcp-server/dist/index.js
 ```
 
 </details>
@@ -92,8 +119,8 @@ Add to `.cursor/mcp.json` in your project:
 {
   "mcpServers": {
     "defensia": {
-      "command": "npx",
-      "args": ["-y", "@defensia/mcp-server"],
+      "command": "node",
+      "args": ["/absolute/path/to/mcp-server/dist/index.js"],
       "env": {
         "DEFENSIA_API_TOKEN": "your-token-here"
       }
@@ -112,8 +139,8 @@ Add to your MCP config (Settings > MCP Servers):
 ```json
 {
   "defensia": {
-    "command": "npx",
-    "args": ["-y", "@defensia/mcp-server"],
+    "command": "node",
+    "args": ["/absolute/path/to/mcp-server/dist/index.js"],
     "env": {
       "DEFENSIA_API_TOKEN": "your-token-here"
     }
@@ -129,7 +156,7 @@ Add to your MCP config (Settings > MCP Servers):
 The server communicates over **stdio** using the [Model Context Protocol](https://modelcontextprotocol.io). Any client that supports MCP can connect:
 
 ```bash
-DEFENSIA_API_TOKEN=your-token npx @defensia/mcp-server
+DEFENSIA_API_TOKEN=your-token node dist/index.js
 ```
 
 </details>
@@ -249,7 +276,7 @@ If you run Defensia on your own infrastructure:
 
 ## Requirements
 
-- [Node.js 18+](https://nodejs.org) (for `npx`)
+- [Node.js 18+](https://nodejs.org)
 - A [Defensia](https://defensia.cloud) account with at least one connected server
 - An API token from your Defensia dashboard
 
